@@ -17,7 +17,9 @@ function getSqlite() {
   const { DatabaseSync } = require('node:sqlite');
   const dbPath = process.env.SQLITE_PATH
     ? path.resolve(process.cwd(), process.env.SQLITE_PATH)
-    : path.resolve(process.cwd(), 'data', 'aself_craft.sqlite');
+    : process.env.VERCEL
+      ? '/tmp/aself_craft.sqlite'
+      : path.resolve(process.cwd(), 'data', 'aself_craft.sqlite');
 
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
