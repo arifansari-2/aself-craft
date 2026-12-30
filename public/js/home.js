@@ -1,23 +1,25 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const { apiFetch, formatMoney, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter } = window.AselfApp;
+  const { apiFetch, formatMoney, calcDiscountPercent, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter } = window.AselfApp;
 
   renderNavbar('home');
   renderFooter();
 
   function productCardHtml(p) {
+    const offPct = calcDiscountPercent(p.price, p.compare_at_price);
     return `
       <article class="product-card group bg-white rounded-2xl border border-[#E5DFD5] overflow-hidden flex flex-col justify-between transition hover:shadow-xl">
         <a href="/shop?product=${encodeURIComponent(p.slug)}" class="block relative aspect-[4/5] overflow-hidden bg-[#EAE3D5]">
           <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" class="product-card-img w-full h-full object-cover" loading="lazy" />
-          ${p.compare_at_price ? `<span class="absolute top-3 left-3 bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Sale</span>` : ''}
+          ${offPct > 0 ? `<span class="absolute top-3 left-3 bg-[#111111] text-[#EAE3D5] text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">${offPct}% OFF</span>` : ''}
         </a>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
           <div>
             <p class="text-[11px] uppercase tracking-widest text-[#6F6A63]">${escapeHtml(p.category_name || 'Collection')}</p>
             <h3 class="font-medium text-base text-[#111111] mt-1 line-clamp-1">${escapeHtml(p.name)}</h3>
-            <div class="flex items-center gap-2 mt-1.5">
-              <span class="font-semibold text-sm">${formatMoney(p.price)}</span>
+            <div class="flex items-center flex-wrap gap-2 mt-1.5">
+              <span class="font-bold text-base text-[#111111]">${formatMoney(p.price)}</span>
               ${p.compare_at_price ? `<span class="text-xs text-[#6F6A63] line-through">${formatMoney(p.compare_at_price)}</span>` : ''}
+              ${offPct > 0 ? `<span class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">Save ${offPct}%</span>` : ''}
             </div>
           </div>
           <div class="flex items-center gap-2 pt-2">

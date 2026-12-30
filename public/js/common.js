@@ -85,7 +85,12 @@
   }
 
   function formatMoney(amount) {
-    return `$${Number(amount || 0).toFixed(2)}`;
+    return `₹${Math.round(Number(amount || 0)).toLocaleString('en-IN')}`;
+  }
+
+  function calcDiscountPercent(price, compareAt) {
+    if (!compareAt || Number(compareAt) <= Number(price)) return 0;
+    return Math.round(((Number(compareAt) - Number(price)) / Number(compareAt)) * 100);
   }
 
   function escapeHtml(str) {
@@ -203,7 +208,7 @@
 
     header.innerHTML = `
       <div class="bg-[#111111] text-[#EAE3D5] text-xs py-2 px-4 text-center tracking-widest uppercase">
-        Create Your Style. Wear Your Identity. &nbsp;•&nbsp; Free Shipping Over $75
+        Create Your Style. Wear Your Identity. &nbsp;•&nbsp; Flat 70–80% OFF Drop &nbsp;•&nbsp; Free Shipping Over ₹1,499
       </div>
       <nav class="bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD5] sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -327,6 +332,7 @@
   window.AselfApp = {
     apiFetch,
     formatMoney,
+    calcDiscountPercent,
     escapeHtml,
     showToast,
     refreshCartBadge,

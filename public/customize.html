@@ -19,7 +19,11 @@
       <div class="flex items-center gap-4">
         <div class="text-right">
           <p class="text-[11px] uppercase tracking-wider text-[#6F6A63]">Live Studio Price</p>
-          <p id="studio-price" class="font-serif-display text-3xl font-semibold">$34.00</p>
+          <div class="flex items-baseline justify-end gap-2">
+            <p id="studio-price" class="font-serif-display text-3xl font-semibold">₹799</p>
+            <span id="studio-mrp" class="text-xs text-[#6F6A63] line-through">₹2,999</span>
+            <span id="studio-off" class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">73% OFF</span>
+          </div>
         </div>
         <button type="button" id="add-custom-cart-btn" class="px-6 py-3 rounded-full bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#2B2B2B] transition shadow-md">
           Add Custom Tee to Bag
@@ -128,7 +132,7 @@
           <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6F6A63]">3. Upload Artwork (PNG, JPG, JPEG)</h2>
           <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#D6C7B2] rounded-2xl p-5 bg-[#FAF8F5] hover:bg-[#EAE3D5]/50 cursor-pointer transition">
             <span class="text-xs font-semibold uppercase tracking-wider text-[#111111]">Choose Image File</span>
-            <span class="text-[11px] text-[#6F6A63] mt-1">Max 5MB &bull; +$2.00 per artwork</span>
+            <span class="text-[11px] text-[#6F6A63] mt-1">Max 5MB &bull; +₹99 per artwork</span>
             <input type="file" id="image-upload" accept="image/png,image/jpeg,image/jpg" class="hidden" />
           </label>
         </section>

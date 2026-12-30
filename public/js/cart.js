@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <span class="text-[#6F6A63]">Shipping</span>
                 <span class="font-medium">${data.shipping_fee === 0 ? 'Free' : formatMoney(data.shipping_fee)}</span>
               </div>
-              ${data.subtotal > 0 && data.subtotal < 75 ? `<p class="text-[11px] text-[#6F6A63]">Add ${formatMoney(75 - data.subtotal)} more for complimentary shipping.</p>` : ''}
+              ${data.subtotal > 0 && data.subtotal < 1499 ? `<p class="text-[11px] text-[#6F6A63]">Add ${formatMoney(1499 - data.subtotal)} more for complimentary shipping.</p>` : ''}
             </div>
             <div class="flex justify-between text-base font-semibold">
               <span>Total</span>

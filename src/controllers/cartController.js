@@ -51,7 +51,7 @@ async function fetchCartPayload(req, res) {
   }));
 
   const subtotal = Number(items.reduce((sum, i) => sum + i.line_total, 0).toFixed(2));
-  const shipping_fee = subtotal === 0 || subtotal >= 75 ? 0 : 6.00;
+  const shipping_fee = subtotal === 0 || subtotal >= 1499 ? 0 : 79;
   const total = Number((subtotal + shipping_fee).toFixed(2));
   const item_count = items.reduce((sum, i) => sum + i.quantity, 0);
 
@@ -130,12 +130,12 @@ exports.addCustomDesignToCart = async (req, res) => {
     return res.status(400).json({ error: 'Please add at least one text or image element to your T-shirt design.' });
   }
 
-  // Server-side transparent pricing calculation:
-  // Base custom tee: $34.00 + $5.00 per printed side (front/back) + $2.00 per uploaded image element
+  // Server-side transparent INR pricing calculation (profitable base + print fees):
+  // Base custom tee: ₹799 + ₹149 per printed side (front/back) + ₹99 per uploaded image element
   const hasFront = frontEls.length > 0;
   const hasBack = backEls.length > 0;
   const imageCount = [...frontEls, ...backEls].filter((el) => el.type === 'image').length;
-  const unitPrice = Number((34 + (hasFront ? 5 : 0) + (hasBack ? 5 : 0) + imageCount * 2).toFixed(2));
+  const unitPrice = Math.round(799 + (hasFront ? 149 : 0) + (hasBack ? 149 : 0) + imageCount * 99);
 
   const userId = req.user?.id || null;
   const sid = userId ? null : getOrCreateSessionId(req, res);

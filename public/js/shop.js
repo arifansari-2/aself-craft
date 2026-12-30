@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const { apiFetch, formatMoney, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter, getUser, initDialogFallbacks } = window.AselfApp;
+  const { apiFetch, formatMoney, calcDiscountPercent, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter, getUser, initDialogFallbacks } = window.AselfApp;
 
   renderNavbar('shop');
   renderFooter();
@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const isSaved = state.wishlistIds.has(p.id);
       const defaultSize = p.available_sizes?.[1] || p.available_sizes?.[0] || 'L';
       const defaultColor = p.available_colors?.[0] || '#111111';
+      const offPct = calcDiscountPercent(p.price, p.compare_at_price);
 
       return `
         <article class="product-card bg-white rounded-2xl border border-[#E5DFD5] overflow-hidden flex flex-col justify-between transition hover:shadow-xl">
@@ -125,7 +126,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
               </svg>
             </button>
-            ${p.stock <= 5 ? `<span class="absolute top-3 left-3 bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Low Stock</span>` : ''}
+            ${offPct > 0 ? `<span class="absolute top-3 left-3 bg-[#111111] text-[#EAE3D5] text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">${offPct}% OFF</span>` : ''}
+            ${p.stock <= 5 ? `<span class="absolute bottom-3 left-3 bg-red-700 text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Only ${p.stock} Left</span>` : ''}
           </div>
 
           <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -138,9 +140,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               <p class="text-xs text-[#6F6A63] mt-1.5 line-clamp-2">${escapeHtml(p.description)}</p>
 
               <div class="flex items-center justify-between mt-3">
-                <div class="flex items-center gap-2">
-                  <span class="font-semibold text-base">${formatMoney(p.price)}</span>
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="font-bold text-base text-[#111111]">${formatMoney(p.price)}</span>
                   ${p.compare_at_price ? `<span class="text-xs text-[#6F6A63] line-through">${formatMoney(p.compare_at_price)}</span>` : ''}
+                  ${offPct > 0 ? `<span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">${offPct}% OFF</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5" title="Available Colors">
                   ${(p.available_colors || []).map((c, idx) => `
@@ -293,6 +296,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = await apiFetch(`/api/products/${encodeURIComponent(idOrSlug)}`);
       const p = data.product;
       const reviews = data.reviews || [];
+      const modalOff = calcDiscountPercent(p.price, p.compare_at_price);
       let chosenSize = p.available_sizes?.[1] || p.available_sizes?.[0] || 'L';
       let chosenColor = p.available_colors?.[0] || '#111111';
 
@@ -310,9 +314,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="space-y-5">
             <div>
               <h1 id="modal-product-title" class="font-serif-display text-3xl font-semibold">${escapeHtml(p.name)}</h1>
-              <div class="flex items-center gap-3 mt-2">
-                <span class="text-xl font-semibold">${formatMoney(p.price)}</span>
-                ${p.compare_at_price ? `<span class="text-sm text-[#6F6A63] line-through">${formatMoney(p.compare_at_price)}</span>` : ''}
+              <div class="flex items-center flex-wrap gap-3 mt-2">
+                <span class="text-2xl font-bold text-[#111111]">${formatMoney(p.price)}</span>
+                ${p.compare_at_price ? `<span class="text-sm text-[#6F6A63] line-through">MRP ${formatMoney(p.compare_at_price)}</span>` : ''}
+                ${modalOff > 0 ? `<span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">${modalOff}% OFF</span>` : ''}
                 <span class="text-xs text-[#6F6A63] ml-auto">&#9733; ${p.rating_avg.toFixed(1)} (${p.review_count} reviews)</span>
               </div>
             </div>

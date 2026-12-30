@@ -28,8 +28,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const hasFront = studio.front.length > 0;
     const hasBack = studio.back.length > 0;
     const imageCount = [...studio.front, ...studio.back].filter((e) => e.type === 'image').length;
-    const total = 34 + (hasFront ? 5 : 0) + (hasBack ? 5 : 0) + imageCount * 2;
+    const total = 799 + (hasFront ? 149 : 0) + (hasBack ? 149 : 0) + imageCount * 99;
+    const mrp = 2999 + (hasFront ? 500 : 0) + (hasBack ? 500 : 0) + imageCount * 400;
+    const offPct = Math.round(((mrp - total) / mrp) * 100);
     document.getElementById('studio-price').textContent = formatMoney(total);
+    const mrpEl = document.getElementById('studio-mrp');
+    const offEl = document.getElementById('studio-off');
+    if (mrpEl) mrpEl.textContent = formatMoney(mrp);
+    if (offEl) offEl.textContent = `${offPct}% OFF`;
     return total;
   }
 
