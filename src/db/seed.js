@@ -281,6 +281,14 @@ async function seedDatabase(dbAdapter) {
       ['Alex Mercer', demoEmail, hash, '+1 (555) 234-8910', '742 Mercer Street, Apt 4B, New York, NY 10012']
     );
   }
+
+  const existingStudio = await db.get('SELECT id FROM studio_settings WHERE id = 1');
+  if (!existingStudio) {
+    await db.run(
+      'INSERT INTO studio_settings (id, base_regular_price, base_discounted_price, promo_badge) VALUES (1, ?, ?, ?)',
+      [299, 200, 'SPECIAL CUSTOMIZATION OFFER']
+    );
+  }
 }
 
 module.exports = { seedDatabase };

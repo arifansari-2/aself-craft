@@ -1,5 +1,6 @@
 const db = require('../db');
 const { getOrCreateSessionId } = require('../middleware/auth');
+const { computeStudioPrices } = require('../utils/studioPricing');
 
 function buildOwnerWhere(req, res) {
   if (req.user && req.user.id) {
@@ -17,8 +18,10 @@ async function fetchCartPayload(req, res) {
             p.name as product_name,
             p.slug as product_slug,
             p.image_url as product_image,
+            p.compare_at_price as product_compare_at_price,
             p.stock as product_stock,
             cd.title as custom_title,
+            cd.regular_price as custom_regular_price,
             cd.front_preview_url as custom_front_preview,
             cd.back_preview_url as custom_back_preview,
             cd.front_elements_json as custom_front_elements,
@@ -45,13 +48,16 @@ async function fetchCartPayload(req, res) {
     size: r.size,
     color: r.color,
     quantity: Number(r.quantity),
+    regular_price: r.custom_design_id
+      ? Number(r.custom_regular_price || 349)
+      : (r.product_compare_at_price ? Number(r.product_compare_at_price) : null),
     unit_price: Number(r.unit_price),
     line_total: Number((Number(r.unit_price) * Number(r.quantity)).toFixed(2)),
     stock: r.product_stock !== null && r.product_stock !== undefined ? Number(r.product_stock) : 99
   }));
 
   const subtotal = Number(items.reduce((sum, i) => sum + i.line_total, 0).toFixed(2));
-  const shipping_fee = subtotal === 0 || subtotal >= 1499 ? 0 : 79;
+  const shipping_fee = 0;
   const total = Number((subtotal + shipping_fee).toFixed(2));
   const item_count = items.reduce((sum, i) => sum + i.quantity, 0);
 
@@ -130,12 +136,9 @@ exports.addCustomDesignToCart = async (req, res) => {
     return res.status(400).json({ error: 'Please add at least one text or image element to your T-shirt design.' });
   }
 
-  // Server-side transparent INR pricing calculation (profitable base + print fees):
-  // Base custom tee: ₹799 + ₹149 per printed side (front/back) + ₹99 per uploaded image element
-  const hasFront = frontEls.length > 0;
-  const hasBack = backEls.length > 0;
-  const imageCount = [...frontEls, ...backEls].filter((el) => el.type === 'image').length;
-  const unitPrice = Math.round(799 + (hasFront ? 149 : 0) + (hasBack ? 149 : 0) + imageCount * 99);
+  // Server-side deterministic INR pricing (regular ₹299-₹349, discounted ₹200-₹250, zero hidden charges)
+  const settings = await db.get('SELECT * FROM studio_settings WHERE id = 1');
+  const { regularPrice, discountedPrice } = computeStudioPrices(settings, frontEls, backEls);
 
   const userId = req.user?.id || null;
   const sid = userId ? null : getOrCreateSessionId(req, res);
@@ -144,8 +147,8 @@ exports.addCustomDesignToCart = async (req, res) => {
     `INSERT INTO custom_designs (
       user_id, session_id, title, tshirt_color, size,
       front_elements_json, back_elements_json,
-      front_preview_url, back_preview_url, unit_price
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      front_preview_url, back_preview_url, regular_price, unit_price
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       userId,
       sid,
@@ -156,13 +159,14 @@ exports.addCustomDesignToCart = async (req, res) => {
       JSON.stringify(backEls),
       String(front_preview_url || ''),
       String(back_preview_url || ''),
-      unitPrice
+      regularPrice,
+      discountedPrice
     ]
   );
 
   await db.run(
     'INSERT INTO cart_items (user_id, session_id, custom_design_id, quantity, size, color, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [userId, sid, designRes.lastInsertRowid, qty, selectedSize, selectedColor, unitPrice]
+    [userId, sid, designRes.lastInsertRowid, qty, selectedSize, selectedColor, discountedPrice]
   );
 
   const cart = await fetchCartPayload(req, res);

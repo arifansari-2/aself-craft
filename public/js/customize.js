@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const { apiFetch, formatMoney, showToast, refreshCartBadge, renderNavbar, renderFooter } = window.AselfApp;
 
   renderNavbar('customize');
@@ -17,26 +17,52 @@ document.addEventListener('DOMContentLoaded', () => {
     dragging: false,
     dragOffsetX: 0,
     dragOffsetY: 0,
-    imageCache: new Map()
+    imageCache: new Map(),
+    settings: {
+      base_regular_price: 299,
+      base_discounted_price: 200,
+      promo_badge: 'SPECIAL CUSTOMIZATION OFFER'
+    }
   };
+
+  try {
+    const sData = await apiFetch('/api/studio-settings');
+    if (sData && sData.settings) {
+      studio.settings = sData.settings;
+      const badgeEl = document.getElementById('studio-promo-badge');
+      if (badgeEl && studio.settings.promo_badge) {
+        badgeEl.textContent = studio.settings.promo_badge;
+      }
+    }
+  } catch {
+    // Use deterministic defaults if offline
+  }
 
   function getCurrentElements() {
     return studio[studio.side];
   }
 
   function calculatePrice() {
-    const hasFront = studio.front.length > 0;
-    const hasBack = studio.back.length > 0;
+    const baseRegular = Math.min(349, Math.max(299, Number(studio.settings?.base_regular_price ?? 299)));
+    const baseDiscounted = Math.min(250, Math.max(200, Number(studio.settings?.base_discounted_price ?? 200)));
+
+    const hasBothSides = studio.front.length > 0 && studio.back.length > 0;
     const imageCount = [...studio.front, ...studio.back].filter((e) => e.type === 'image').length;
-    const total = 799 + (hasFront ? 149 : 0) + (hasBack ? 149 : 0) + imageCount * 99;
-    const mrp = 2999 + (hasFront ? 500 : 0) + (hasBack ? 500 : 0) + imageCount * 400;
-    const offPct = Math.round(((mrp - total) / mrp) * 100);
-    document.getElementById('studio-price').textContent = formatMoney(total);
+
+    const rawDiscounted = baseDiscounted + (hasBothSides ? 15 : 0) + imageCount * 15;
+    const rawRegular = baseRegular + (hasBothSides ? 20 : 0) + imageCount * 15;
+
+    const discountedPrice = Math.round(Math.min(250, Math.max(200, rawDiscounted)));
+    const regularPrice = Math.round(Math.min(349, Math.max(299, rawRegular)));
+    const savings = regularPrice - discountedPrice;
+    const offPct = Math.round((savings / regularPrice) * 100);
+
+    document.getElementById('studio-price').textContent = formatMoney(discountedPrice);
     const mrpEl = document.getElementById('studio-mrp');
-    const offEl = document.getElementById('studio-off');
-    if (mrpEl) mrpEl.textContent = formatMoney(mrp);
-    if (offEl) offEl.textContent = `${offPct}% OFF`;
-    return total;
+    const savEl = document.getElementById('studio-savings');
+    if (mrpEl) mrpEl.textContent = formatMoney(regularPrice);
+    if (savEl) savEl.textContent = `You Save: ${formatMoney(savings)} (${offPct}% OFF)`;
+    return discountedPrice;
   }
 
   function adjustColor(hex, amount) {

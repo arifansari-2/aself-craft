@@ -15,5 +15,7 @@ router.delete('/categories/:id', asyncHandler(adminController.deleteCategory));
 router.get('/orders', asyncHandler(adminController.getAllOrders));
 router.put('/orders/:id/status', asyncHandler(adminController.updateOrderStatus));
 router.get('/customers', asyncHandler(adminController.getCustomers));
+router.get('/studio-settings', asyncHandler(adminController.getStudioSettings));
+router.put('/studio-settings', asyncHandler(adminController.updateStudioSettings));
 
 module.exports = router;

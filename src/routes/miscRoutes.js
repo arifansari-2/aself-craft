@@ -12,5 +12,6 @@ router.post('/wishlist/toggle', requireUserAuth, asyncHandler(wishlistController
 router.post('/contact', asyncHandler(miscController.submitContact));
 router.post('/newsletter', asyncHandler(miscController.subscribeNewsletter));
 router.post('/upload', upload.single('image'), asyncHandler(miscController.uploadImage));
+router.get('/studio-settings', asyncHandler(miscController.getStudioSettings));
 
 module.exports = router;

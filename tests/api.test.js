@@ -82,6 +82,14 @@ async function runTests() {
     });
     assert.strictEqual(addCustom.status, 201);
     assert.strictEqual(addCustom.data.items.length, 2);
+    const customCartItem = addCustom.data.items.find((i) => i.is_custom);
+    assert(customCartItem.unit_price >= 200 && customCartItem.unit_price <= 250);
+    assert(customCartItem.regular_price >= 299 && customCartItem.regular_price <= 349);
+
+    // 4b. Studio Settings & Admin validation
+    const studioSet = await req('/api/studio-settings');
+    assert.strictEqual(studioSet.status, 200);
+    assert.strictEqual(studioSet.data.settings.promo_badge, 'SPECIAL CUSTOMIZATION OFFER');
 
     // 5. Checkout (COD)
     const orderRes = await req('/api/orders', {
@@ -129,6 +137,22 @@ async function runTests() {
     });
     assert.strictEqual(statusUpd.status, 200);
     assert.strictEqual(statusUpd.data.order.status, 'Printing');
+
+    // 7b. Admin update studio pricing (valid & invalid bounds)
+    const badStudio = await req('/api/admin/studio-settings', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ base_regular_price: 349, base_discounted_price: 260, promo_badge: 'TEST' })
+    });
+    assert.strictEqual(badStudio.status, 400);
+
+    const goodStudio = await req('/api/admin/studio-settings', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ base_regular_price: 349, base_discounted_price: 249, promo_badge: 'SPECIAL CUSTOMIZATION OFFER' })
+    });
+    assert.strictEqual(goodStudio.status, 200);
+    assert.strictEqual(goodStudio.data.settings.base_discounted_price, 249);
 
     // 8. Contact & Newsletter
     const contact = await req('/api/contact', {

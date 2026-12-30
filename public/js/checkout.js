@@ -84,7 +84,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <p class="text-sm font-semibold truncate">${escapeHtml(item.name)}</p>
                   <p class="text-xs text-[#6F6A63]">Size ${escapeHtml(item.size)} &bull; Qty ${item.quantity}</p>
                 </div>
-                <p class="text-sm font-semibold">${formatMoney(item.line_total)}</p>
+                <div class="text-right">
+                  ${item.regular_price && item.regular_price > item.unit_price ? `<p class="text-[11px] text-[#6F6A63] line-through">${formatMoney(item.regular_price * item.quantity)}</p>` : ''}
+                  <p class="text-sm font-semibold">${formatMoney(item.line_total)}</p>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -96,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
             <div class="flex justify-between">
               <span class="text-[#6F6A63]">Shipping</span>
-              <span>${cart.shipping_fee === 0 ? 'Free' : formatMoney(cart.shipping_fee)}</span>
+              <span class="text-emerald-800 font-medium">Free</span>
             </div>
             <div class="flex justify-between text-base font-semibold pt-2 border-t border-[#E5DFD5]">
               <span>Total</span>

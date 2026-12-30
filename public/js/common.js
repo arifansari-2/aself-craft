@@ -208,7 +208,7 @@
 
     header.innerHTML = `
       <div class="bg-[#111111] text-[#EAE3D5] text-xs py-2 px-4 text-center tracking-widest uppercase">
-        Create Your Style. Wear Your Identity. &nbsp;•&nbsp; Flat 70–80% OFF Drop &nbsp;•&nbsp; Free Shipping Over ₹1,499
+        Create Your Style. Wear Your Identity. &nbsp;•&nbsp; Special Customization Offer: ₹200–₹250 &nbsp;•&nbsp; Free Shipping
       </div>
       <nav class="bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD5] sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">

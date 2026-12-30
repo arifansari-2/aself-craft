@@ -236,3 +236,42 @@ exports.getCustomers = async (_req, res) => {
   );
   res.json({ customers });
 };
+
+exports.getStudioSettings = async (_req, res) => {
+  const row = await db.get('SELECT * FROM studio_settings WHERE id = 1');
+  res.json({
+    settings: row || {
+      id: 1,
+      base_regular_price: 299,
+      base_discounted_price: 200,
+      promo_badge: 'SPECIAL CUSTOMIZATION OFFER'
+    }
+  });
+};
+
+exports.updateStudioSettings = async (req, res) => {
+  const baseRegular = Number(req.body.base_regular_price);
+  const baseDiscounted = Number(req.body.base_discounted_price);
+  const promoBadge = String(req.body.promo_badge || 'SPECIAL CUSTOMIZATION OFFER').trim();
+
+  if (Number.isNaN(baseRegular) || baseRegular < 299 || baseRegular > 349) {
+    return res.status(400).json({ error: 'Regular price must be between ₹299 and ₹349.' });
+  }
+  if (Number.isNaN(baseDiscounted) || baseDiscounted < 200 || baseDiscounted > 250) {
+    return res.status(400).json({ error: 'Discounted price must be between ₹200 and ₹250.' });
+  }
+  if (baseRegular <= baseDiscounted) {
+    return res.status(400).json({ error: 'Regular price must be higher than discounted price.' });
+  }
+  if (promoBadge.length < 3) {
+    return res.status(400).json({ error: 'Promotional badge text is required.' });
+  }
+
+  await db.run(
+    'UPDATE studio_settings SET base_regular_price = ?, base_discounted_price = ?, promo_badge = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
+    [Math.round(baseRegular), Math.round(baseDiscounted), promoBadge]
+  );
+
+  const updated = await db.get('SELECT * FROM studio_settings WHERE id = 1');
+  res.json({ settings: updated, message: 'Customization Studio pricing updated!' });
+};

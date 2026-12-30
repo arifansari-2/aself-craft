@@ -93,9 +93,14 @@ async function initDb() {
     if (isPostgres) {
       const pool = getPgPool();
       await pool.query(POSTGRES_SCHEMA);
+      await pool.query('ALTER TABLE custom_designs ADD COLUMN IF NOT EXISTS regular_price DOUBLE PRECISION NOT NULL DEFAULT 349');
     } else {
       const db = getSqlite();
       db.exec(SQLITE_SCHEMA);
+      const cols = db.prepare('PRAGMA table_info(custom_designs)').all();
+      if (!cols.some((c) => c.name === 'regular_price')) {
+        db.exec('ALTER TABLE custom_designs ADD COLUMN regular_price REAL NOT NULL DEFAULT 349');
+      }
     }
     const { seedDatabase } = require('./seed');
     await seedDatabase({ all: rawAll, get: rawGet, run: rawRun });

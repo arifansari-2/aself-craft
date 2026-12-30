@@ -153,6 +153,76 @@ document.addEventListener('DOMContentLoaded', async () => {
           await loadDashboard();
         });
       });
+    } else if (tab === 'studio') {
+      const data = await apiFetch('/api/admin/studio-settings');
+      const st = data.settings;
+      const savings = st.base_regular_price - st.base_discounted_price;
+      const offPct = Math.round((savings / st.base_regular_price) * 100);
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="studio-settings-form" class="lg:col-span-6 bg-white rounded-2xl border border-[#E5DFD5] p-6 space-y-4">
+            <h2 class="font-serif-display text-2xl font-semibold">Customization Studio Pricing</h2>
+            <p class="text-xs text-[#6F6A63]">Manage the base original &amp; discounted prices for custom T-shirts. Enforced bounds: Original ₹299–₹349, Discounted ₹200–₹250.</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Original Price (₹299 – ₹349)</label>
+                <input type="number" id="st-reg" min="299" max="349" required value="${st.base_regular_price}" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Discounted Price (₹200 – ₹250)</label>
+                <input type="number" id="st-disc" min="200" max="250" required value="${st.base_discounted_price}" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Promotional Badge</label>
+              <input type="text" id="st-badge" required value="${escapeHtml(st.promo_badge)}" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider">Save Studio Pricing</button>
+          </form>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-[#E5DFD5] p-6 space-y-4">
+            <span id="st-prev-badge" class="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#EAE3D5] text-[10px] font-bold uppercase tracking-widest">${escapeHtml(st.promo_badge)}</span>
+            <h3 class="font-serif-display text-2xl font-semibold">Live Storefront Preview</h3>
+            <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD5] space-y-2 text-sm">
+              <p>Original Price: <span id="st-prev-reg" class="line-through text-[#6F6A63]">${formatMoney(st.base_regular_price)}</span></p>
+              <p>Discounted Price: <strong id="st-prev-disc" class="text-2xl font-serif-display">${formatMoney(st.base_discounted_price)}</strong></p>
+              <p id="st-prev-save" class="text-xs font-bold text-emerald-800">You Save: ${formatMoney(savings)} (${offPct}% OFF)</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const updatePreview = () => {
+        const r = Number(document.getElementById('st-reg').value || 299);
+        const d = Number(document.getElementById('st-disc').value || 200);
+        const s = r - d;
+        const pct = r > 0 ? Math.round((s / r) * 100) : 0;
+        document.getElementById('st-prev-reg').textContent = formatMoney(r);
+        document.getElementById('st-prev-disc').textContent = formatMoney(d);
+        document.getElementById('st-prev-save').textContent = `You Save: ${formatMoney(s)} (${pct}% OFF)`;
+        document.getElementById('st-prev-badge').textContent = document.getElementById('st-badge').value;
+      };
+      ['st-reg', 'st-disc', 'st-badge'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updatePreview);
+      });
+
+      document.getElementById('studio-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiFetch('/api/admin/studio-settings', {
+            method: 'PUT',
+            body: JSON.stringify({
+              base_regular_price: Number(document.getElementById('st-reg').value),
+              base_discounted_price: Number(document.getElementById('st-disc').value),
+              promo_badge: document.getElementById('st-badge').value.trim()
+            })
+          });
+          showToast(res.message);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
     } else if (tab === 'categories') {
       const data = await apiFetch('/api/categories');
       categoriesCache = data.categories || [];

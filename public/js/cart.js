@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const { apiFetch, formatMoney, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter } = window.AselfApp;
+  const { apiFetch, formatMoney, calcDiscountPercent, escapeHtml, showToast, refreshCartBadge, renderNavbar, renderFooter } = window.AselfApp;
 
   renderNavbar('cart');
   renderFooter();
@@ -49,7 +49,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <span class="inline-flex items-center gap-1.5">Color:
                       <span class="w-3.5 h-3.5 rounded-full border border-[#D6C7B2] inline-block" style="background-color: ${escapeHtml(item.color)}"></span>
                     </span>
-                    <span>Unit: ${formatMoney(item.unit_price)}</span>
+                    <span class="inline-flex items-center gap-1.5">
+                      Price:
+                      ${item.regular_price && item.regular_price > item.unit_price ? `<span class="line-through">${formatMoney(item.regular_price)}</span>` : ''}
+                      <strong class="text-[#111111]">${formatMoney(item.unit_price)}</strong>
+                      ${item.regular_price && item.regular_price > item.unit_price ? `<span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-full">${calcDiscountPercent(item.unit_price, item.regular_price)}% OFF</span>` : ''}
+                    </span>
                   </div>
                 </div>
 
@@ -77,9 +82,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
               <div class="flex justify-between">
                 <span class="text-[#6F6A63]">Shipping</span>
-                <span class="font-medium">${data.shipping_fee === 0 ? 'Free' : formatMoney(data.shipping_fee)}</span>
+                <span class="font-medium text-emerald-800">Free (No Hidden Charges)</span>
               </div>
-              ${data.subtotal > 0 && data.subtotal < 1499 ? `<p class="text-[11px] text-[#6F6A63]">Add ${formatMoney(1499 - data.subtotal)} more for complimentary shipping.</p>` : ''}
             </div>
             <div class="flex justify-between text-base font-semibold">
               <span>Total</span>

@@ -47,3 +47,15 @@ exports.uploadImage = async (req, res) => {
   const url = await saveImageBuffer(req.file.buffer, req.file.mimetype, 'aself-craft/uploads');
   res.status(201).json({ url });
 };
+
+exports.getStudioSettings = async (_req, res) => {
+  const row = await db.get('SELECT * FROM studio_settings WHERE id = 1');
+  res.json({
+    settings: row || {
+      id: 1,
+      base_regular_price: 299,
+      base_discounted_price: 200,
+      promo_badge: 'SPECIAL CUSTOMIZATION OFFER'
+    }
+  });
+};
