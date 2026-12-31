@@ -75,6 +75,17 @@ Object.entries(pageMap).forEach(([routePath, fileName]) => {
   });
 });
 
+// Explicit SEO routes before catch-all fallback
+app.get('/sitemap.xml', (_req, res) => {
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.sendFile(path.join(publicDir, 'sitemap.xml'));
+});
+
+app.get('/robots.txt', (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.sendFile(path.join(publicDir, 'robots.txt'));
+});
+
 // Fallback to home for unknown non-API routes
 app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
